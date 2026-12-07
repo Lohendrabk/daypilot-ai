@@ -1,0 +1,154 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b2bd0"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<title>DayPilot AI</title>
+<style>
+:root{--bg:#f6f3ff;--ink:#1d1535;--mute:#756f8c;--pri:#5b2bd0;--tint:#ece6ff;--ok:#1f9d55;--line:#e6e0f5;--bad:#e5484d}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font:15px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh}
+#app{max-width:520px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+h1{font-size:26px;letter-spacing:-.02em;font-weight:800}h2{font-size:17px;font-weight:800;margin:14px 0 8px}
+small{color:var(--mute);font-size:13px}.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}
+.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0}
+.btn{background:var(--pri);color:#fff;border-radius:14px;padding:12px 18px;font-weight:600}
+.btn.ghost{background:var(--tint);color:var(--pri)}.btn.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);padding:4px 12px;border-radius:12px}
+nav button.on{color:var(--pri);background:var(--tint)}nav span{font-size:20px}
+.fab{position:fixed;right:max(16px,calc(50% - 244px));bottom:calc(86px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--pri);color:#fff;font-size:28px;box-shadow:0 6px 18px #5b2bd055}
+.ring{--p:0;width:88px;height:88px;border-radius:50%;background:conic-gradient(var(--pri) calc(var(--p)*1%),var(--tint) 0);display:grid;place-items:center;flex:none}
+.ring b{width:66px;height:66px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:19px}
+.task{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:12px;margin-bottom:8px;border-left:4px solid var(--pc)}
+.p-Low{--pc:#9bb3ff}.p-Medium{--pc:#7c4dff}.p-High{--pc:#f0a020}.p-Urgent{--pc:var(--bad)}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--pri);flex:none;color:#fff;font-size:14px}
+.chk.progress{background:conic-gradient(var(--pri) 50%,#fff 0)}.chk.done{background:var(--ok);border-color:var(--ok)}.chk.notdone{border-color:var(--bad);color:var(--bad)}
+.tb{flex:1;min-width:0}.tb b{display:block}.task.done .tb b{text-decoration:line-through;color:var(--mute)}
+.seg,.wk{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.seg button{padding:8px 14px;border-radius:999px;background:var(--tint);color:var(--pri);white-space:nowrap;font-weight:600}.seg .on{background:var(--pri);color:#fff}
+.wk button{flex:1;padding:8px 0;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center}.wk .on{background:var(--pri);color:#fff}.wk .on small{color:#fff}
+.hr{display:flex;gap:10px;min-height:46px;border-top:1px solid var(--line)}.hr>small{width:52px;padding-top:4px;flex:none}.hr>div{flex:1}
+.ev{border-radius:10px;padding:8px 10px;margin:3px 0;background:var(--tint);width:100%;text-align:left}.ev.done{background:#dff5e7}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;margin-bottom:8px;white-space:pre-line;background:#fff}.msg.me{background:var(--tint);margin-left:auto}
+.cin{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--bg);padding:8px 0}
+.cin input{flex:1;margin:0}.bars{display:flex;gap:8px;align-items:flex-end}.col{flex:1;text-align:center}
+.bar{height:90px;background:var(--tint);border-radius:8px;position:relative;overflow:hidden;margin-bottom:4px}.bar i{position:absolute;bottom:0;left:0;right:0;background:var(--pri)}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:4px 0 10px}label{font-size:13px;color:var(--mute)}
+.pg{height:8px;border-radius:99px;background:var(--tint);overflow:hidden;margin:8px 0}.pg i{display:block;height:100%;background:var(--pri)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#sheet{position:fixed;inset:0;background:#140a3273;display:flex;z-index:5}
+.sh{background:#fff;border-radius:24px 24px 0 0;padding:20px;width:100%;max-width:520px;margin:auto auto 0;max-height:90dvh;overflow:auto}
+#welcome{position:fixed;inset:0;z-index:9;background:linear-gradient(#241a45,#7a4a8a 55%,#e8955a);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:calc(40px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center}
+#welcome q{font:italic 30px/1.25 Georgia,serif;display:block;max-width:420px;margin:auto}
+#welcome .card{color:var(--ink);max-width:480px;width:100%;margin:0 auto;text-align:left}
+</style></head><body>
+<div id="app"></div><nav id="nav"></nav><button class="fab" id="fab" data-act="add" aria-label="Add task">+</button>
+<div id="sheet" hidden></div><div id="welcome"></div>
+<script>
+const K='daypilot.v1',$=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,TODAY=()=>iso(new Date());
+const add=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return iso(d)};
+const mn=t=>t?+t.slice(0,2)*60+ +t.slice(3,5):null,hm=m=>pad(m/60|0)+':'+pad(m%60);
+const t12=t=>{if(!t)return'Anytime';const h=+t.slice(0,2);return(h%12||12)+':'+t.slice(3)+(h<12?' AM':' PM')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dl=(s,o)=>new Date(s+'T00:00').toLocaleDateString('en',o),byTime=(a,b)=>(a.start||'99').localeCompare(b.start||'99');
+const ST={todo:'Not started',progress:'In progress',done:'Completed',notdone:'Not completed'};
+const Q=['Small steps today make tomorrow lighter.','Do the next right thing, then the one after.','Progress beats perfection.','A clear plan turns a busy day into a calm one.','Start with what matters most.','Finish one thing well, then begin the next.','Today is a fresh page.'];
+const T=(t,s,e,p,st)=>({id:Math.random(),title:t,date:TODAY(),start:s,end:e,pri:p,status:st,hist:[]});
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d)return d}catch(e){}
+ return[T('Morning Workout','07:00','07:45','Medium','done'),T('MBA Aptitude Practice','10:00','11:30','High','progress'),T('Project Development','14:00','16:00','Medium','todo')]}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(tasks))}catch(e){}};
+let tasks=load(),tab='home',sel=TODAY(),flt='today',miss=null,chat=[{ai:1,t:'Hi! Try: “Add gym tomorrow at 6pm”, “Show unfinished tasks” or “Move MBA practice to tomorrow evening”. This is a local demo assistant; Claude and Gemini connect in a later phase.'}];
+const stats=d=>{const l=tasks.filter(t=>t.date===d);return{l,n:l.length,k:l.filter(t=>t.status==='done').length,p:l.filter(t=>t.status==='progress').length}};
+const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+const wd=(s,n,sk)=>{const o=[],d=new Date(s+'T00:00');while(o.length<n){const w=d.getDay();if(w>0&&w<6&&!sk.includes(iso(d)))o.push(iso(d));d.setDate(d.getDate()+1)}return o};
+const CR=[['HubSpot Sales Software','2026-12-07',[],['CRM basics, deals','Pipelines, sequences','Reports, take exam']],
+['Excel Skills for Business','2026-12-10',[],['Interface, data entry','Formatting','Cell references','SUM, AVERAGE, COUNT','IF, AND, OR','VLOOKUP, XLOOKUP','Sort, filter, tables','Conditional formatting','Charts','Pivot tables','Revision, assignment']],
+['Supply Chain Specialization','2026-12-28',['2027-01-01'],['Basics, key players','Material, info, cash flows','Demand forecasting','Inventory, safety stock','EOQ, reorder point','Procurement, sourcing','Logistics, transport','Warehousing','KPIs','Bullwhip, risk','Course 1 quiz','Course 2: S&OP','Course 2 quiz']],
+['Six Sigma Yellow Belt','2027-01-15',['2027-01-26'],['DMAIC overview','Define','Measure: mapping','Measure: statistics','Analyze: fishbone','Analyze: Pareto','Improve','Control','Lean, 5S','Practice test, exam']]];
+const AP=['Number System + HCF/LCM','Simplification','Percentages 1','Percentages 2','Ratio and Proportion','Averages','Profit and Loss 1','Profit and Loss 2','SI and CI','Time and Work 1','Time and Work 2','Time, Speed, Distance 1','Time, Speed, Distance 2','Mixtures','Partnership + Ages','Algebra + Prob/P&C','Seating: Linear','Seating: Circular','Blood Relations','Directions','Coding-Decoding','Syllogisms','Tables and Charts 1','Tables and Charts 2','Bar and Pie','Caselet DI','Data Sufficiency','Reading Comp 1','Reading Comp 2','Grammar 1','Grammar 2','Para Jumbles','Critical Reasoning','Mixed Test 1','Mixed Test 2','Mixed Test 3','Sectional: Quant','Sectional: Logical','Sectional: DI','Sectional: Verbal','Weak-area 1','Weak-area 2','Weak-area 3','Mixed Test 4','Weak-area 4','Mixed Test 5','Final revision','Full-length mock'];
+const PJ=[['2026-12-12','Project 1: pick dataset, 3 questions'],['2026-12-13','Resume v1'],['2026-12-19','Project 1: clean data'],['2026-12-26','Project 1: funnel, pivots'],['2027-01-02','Project 1: build dashboard'],['2027-01-09','Project 1: insights, write-up'],['2027-01-10','Portfolio page + LinkedIn post'],['2027-01-16','Project 2: define problem, data'],['2027-01-23','Project 2: EOQ model'],['2027-01-24','Resume v2'],['2027-01-30','Project 2: recommendation'],['2027-01-31','Final polish + company list']];
+const LT=[['2027-02-01','Feb 2027: internship applications',['Apply to 10–15 roles a week','Start SQL','Weekly mock GD and PI']],['2027-03-01','Mar 2027: interviews',['Internship interviews','Write 5 STAR stories','Power BI path']],['2027-04-01','Apr–Jul 2027: internship',['Weekly log with numbers','Learn the company’s CRM/ERP','Ask for PPO and recommendation']],['2027-08-01','Aug 2027: reset',['Resume v3 with internship numbers','Python and Pandas','Refresh LinkedIn and portfolio']],['2027-09-01','Sep–Oct 2027: placement prep',['2–3 aptitude mocks a week','2 GDs a week','PI mocks and company research','Ask alumni for referrals']],['2027-11-01','Nov 2027–Feb 2028: placement season',['Apply to India Tier 1 list','Apply to Gulf Tier 2 list','Track every application','Compare offers']]];
+function plan(){const o=[],mk=(cat,title,date)=>o.push({id:'pp'+o.length,title,cat,date,start:'',end:'',pri:'Medium',status:'todo',hist:[],plan:1});
+ CR.forEach(([n,s,sk,ts])=>wd(s,ts.length,sk).forEach((d,i)=>mk(n,n+': '+ts[i],d)));
+ const d=new Date('2026-12-07T00:00');AP.forEach(a=>{if(d.getDay()===0)d.setDate(d.getDate()+1);mk('Aptitude','Aptitude: '+a,iso(d));d.setDate(d.getDate()+1)});
+ PJ.forEach(([d,l])=>mk(/^(Resume|Portfolio|Final)/.test(l)?'Resume and portfolio':l.split(':')[0],l,d));
+ LT.forEach(([d,ph,ts])=>ts.forEach(t=>mk(ph,ph.split(':')[0]+': '+t,d)));return o}
+function planCard(){const p=tasks.filter(t=>t.plan);if(!p.length)return'';const k=p.filter(t=>t.status==='done').length,n=Math.ceil((new Date('2027-02-01T00:00')-new Date(TODAY()+'T00:00'))/864e5);
+ return`<div class="card"><div class="row sp"><b>Placement plan</b><small>${k} of ${p.length} done</small></div><div class="pg"><i style="width:${k/p.length*100}%"></i></div><small>${n>0?n+' days until internship applications open (1 Feb)':'Internship applications are open'}</small></div>`}
+function planView(){const p=tasks.filter(t=>t.plan),by={};p.forEach(t=>(by[t.cat]=by[t.cat]||[]).push(t));
+ if(!p.length)return segs()+`<div class="card"><h2 style="margin-top:0">Placement plan</h2><small>Adds your Dec–Jan courses, 48 aptitude sessions, projects and resume work, plus goals through Feb 2028, as dated tasks you can tick off and reschedule.</small><div style="margin-top:12px"><button class="btn" data-act="plan">Add ${plan().length} tasks</button></div></div>`;
+ return segs()+Object.entries(by).map(([c,l])=>{const k=l.filter(t=>t.status==='done').length;return`<div class="card"><div class="row sp"><b>${esc(c)}</b><small>${k} of ${l.length}</small></div><div class="pg"><i style="width:${k/l.length*100}%"></i></div></div>`}).join('')+`<button class="btn ghost" data-act="unplan">Remove plan tasks</button>`}
+function card(t){const od=t.date<TODAY()&&t.status!=='done'?', overdue':'';
+ return`<div class="task p-${t.pri} ${t.status}"><button class="chk ${t.status}" data-act="cycle" data-id="${t.id}" aria-label="Change status">${t.status==='done'?'✓':t.status==='notdone'?'!':''}</button><div class="tb" data-act="edit" data-id="${t.id}"><b>${esc(t.title)}</b><small>${t.start?t12(t.start)+' to '+t12(t.end):'Anytime'}, ${ST[t.status]}${od}</small></div>${t.status==='todo'||t.status==='progress'?`<button class="btn ghost sm" data-act="miss" data-id="${t.id}">Missed</button>`:''}</div>`}
+const empty=m=>`<div class="card"><small>${m}</small></div>`;
+function home(){const s=stats(TODAY()),pc=s.n?Math.round(s.k/s.n*100):0,nx=s.l.sort(byTime).find(t=>t.status==='todo'||t.status==='progress');
+ return`<div class="row sp"><div><h1>${greet()}!</h1><small>Here’s your plan for today.</small></div><small>${dl(TODAY(),{weekday:'short',month:'short',day:'numeric'})}</small></div>
+ <div class="card row"><div class="ring" style="--p:${pc}"><b>${pc}%</b></div><div><b>${s.k}</b> completed<br><b>${s.p}</b> in progress<br><b>${s.n-s.k-s.p}</b> pending</div></div>
+ ${planCard()}${nx?`<div class="card"><small>Next up</small><h2 style="margin:2px 0">${esc(nx.title)}</h2><small>${t12(nx.start)}${nx.end?' to '+t12(nx.end):''}</small></div>`:''}
+ <div class="row sp"><h2>Today’s tasks (${s.n})</h2><button class="btn ghost sm" data-act="add">Add task</button></div>${s.l.map(card).join('')||empty('Nothing planned. Add a task to start your day.')}`}
+function cal(){const w=add(sel,-((new Date(sel+'T00:00').getDay()+6)%7)),l=tasks.filter(t=>t.date===sel).sort(byTime),ev=t=>`<button class="ev ${t.status==='done'?'done':''}" data-act="edit" data-id="${t.id}"><b>${esc(t.title)}</b><br><small>${t12(t.start)} to ${t12(t.end)}</small></button>`;
+ let h='';for(let i=7;i<=21;i++)h+=`<div class="hr"><small>${t12(pad(i)+':00')}</small><div>${l.filter(t=>t.start&&+t.start.slice(0,2)===i).map(ev).join('')}</div></div>`;
+ return`<div class="row sp"><button class="btn ghost sm" data-act="shift" data-n="-1" aria-label="Previous day">‹</button><h1 style="font-size:20px">${dl(sel,{weekday:'long',month:'short',day:'numeric'})}</h1><button class="btn ghost sm" data-act="shift" data-n="1" aria-label="Next day">›</button></div><small>Showing DayPilot tasks. Google Calendar is not connected yet.</small>
+ <div class="wk">${[...Array(7)].map((_,i)=>{const d=add(w,i);return`<button class="${d===sel?'on':''}" data-act="day" data-d="${d}"><small>${dl(d,{weekday:'short'})}</small><b>${+d.slice(8)}</b></button>`}).join('')}</div>
+ ${l.filter(t=>!t.start).map(card).join('')}<div>${h}</div>`}
+const segs=()=>`<h1>Tasks</h1><div class="seg">${['today','upcoming','overdue','done','plan'].map(x=>`<button class="${x===flt?'on':''}" data-act="flt" data-f="${x}">${x==='plan'?'Placement plan':x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`;
+function tv(){if(flt==='plan')return planView();const td=TODAY(),f={today:t=>t.date===td,upcoming:t=>t.date>td&&t.date<=add(td,14)&&t.status!=='done',overdue:t=>t.date<td&&t.status!=='done',done:t=>t.status==='done'}[flt];
+ const l=tasks.filter(f).sort((a,b)=>a.date.localeCompare(b.date)||byTime(a,b));
+ return segs()+`${l.map(t=>(flt==='today'?'':`<small>${dl(t.date,{weekday:'short',month:'short',day:'numeric'})}</small>`)+card(t)).join('')||empty('No tasks here.')}`}
+function cv(){return`<h1>AI Assistant</h1><div style="margin-top:12px">${chat.map((m,i)=>`<div class="msg ${m.ai?'':'me'}">${esc(m.t)}</div>${m.slots?m.slots.map((s,j)=>`<button class="btn ghost sm" style="margin:0 6px 8px 0" data-act="cslot" data-m="${i}" data-i="${j}">${dl(s.date,{weekday:'short',month:'short',day:'numeric'})}, ${t12(s.start)}</button>`).join(''):''}`).join('')}</div>
+ <form class="cin" id="cf"><input id="ci" placeholder="Message DayPilot…" autocomplete="off" aria-label="Message"><button class="btn">Send</button></form>`}
+function ins(){const rows=[...Array(7)].map((_,i)=>{const d=add(TODAY(),i-6);return{d,...stats(d)}}),N=rows.reduce((a,r)=>a+r.n,0),D=rows.reduce((a,r)=>a+r.k,0);
+ const post=tasks.reduce((a,t)=>a+t.hist.filter(h=>h.type==='postponed'&&h.at>Date.now()-6048e5).length,0),over=tasks.filter(t=>t.date<TODAY()&&t.status!=='done').length;
+ return`<h1>Insights</h1><div class="card"><h2 style="margin-top:0">Last 7 days: ${N?Math.round(D/N*100):0}% completed</h2><div class="bars">${rows.map(r=>`<div class="col"><div class="bar"><i style="height:${r.n?r.k/r.n*100:0}%"></i></div><small>${dl(r.d,{weekday:'narrow'})}</small></div>`).join('')}</div></div>
+ <div class="card"><b>${D}</b> of ${N} tasks completed<br><b>${post}</b> postponed this week<br><b>${over}</b> overdue now</div>
+ <small>Completion is tasks marked Completed divided by tasks scheduled on each day, using each task’s current date. Postponed tasks count on the day they moved to.</small>`}
+function render(){$('#app').innerHTML=(navigator.onLine?'':'<small>Offline. Changes stay on this device.</small>')+{home,cal,tasks:tv,chat:cv,ins}[tab]();
+ $('#nav').innerHTML=[['home','🏠','Home'],['cal','📅','Calendar'],['tasks','✅','Tasks'],['chat','💬','AI Chat'],['ins','📊','Insights']].map(([k,i,n])=>`<button class="${k===tab?'on':''}" data-act="tab" data-t="${k}"><span>${i}</span>${n}</button>`).join('');
+ $('#fab').hidden=tab==='chat'||tab==='ins';if(tab==='chat')scrollTo(0,document.body.scrollHeight)}
+function welcome(){const s=stats(TODAY()),pc=s.n?Math.round(s.k/s.n*100):0,d=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+ $('#welcome').innerHTML=`<b style="font-size:20px">✦ DayPilot AI</b><q>${Q[d%Q.length]}</q><div class="card"><h2 style="margin-top:0">${greet()}!</h2><small>Ready to make today count?</small><div class="row sp" style="margin:12px 0"><span><b>${s.n}</b> tasks</span><span><b>${s.k}</b> completed</span><div class="ring" style="--p:${pc};width:56px;height:56px"><b style="width:42px;height:42px;font-size:12px">${pc}%</b></div></div><button class="btn" style="width:100%" data-act="open">Open my day</button></div>`;
+ if(sessionStorage.getItem('dp'))$('#welcome').hidden=true}
+function sheet(h){$('#sheet').innerHTML=`<div class="sh">${h}</div>`;$('#sheet').hidden=false}
+function taskForm(id){const t=tasks.find(x=>x.id==id)||{title:'',date:tab==='cal'?sel:TODAY(),start:'',end:'',pri:'Medium'};
+ sheet(`<h2 style="margin-top:0">${id?'Edit task':'New task'}</h2><label for="f-t">Title</label><input id="f-t" value="${esc(t.title)}" placeholder="What needs doing?"><div class="two"><div><label for="f-d">Date</label><input id="f-d" type="date" value="${t.date}"></div><div><label for="f-p">Priority</label><select id="f-p">${['Low','Medium','High','Urgent'].map(p=>`<option${p===t.pri?' selected':''}>${p}</option>`).join('')}</select></div><div><label for="f-s">Start</label><input id="f-s" type="time" value="${t.start||''}"></div><div><label for="f-e">End</label><input id="f-e" type="time" value="${t.end||''}"></div></div><div class="row"><button class="btn" data-act="save" data-id="${id||''}">Save task</button><button class="btn ghost" data-act="close">Cancel</button>${id?`<button class="btn ghost" style="color:var(--bad)" data-act="del" data-id="${id}">Delete</button>`:''}</div>`)}
+function slots(t,from,eve){const d=t.start&&t.end?mn(t.end)-mn(t.start):60,out=[],lo=eve?1020:540;
+ for(let i=0;i<14&&out.length<2;i++){const day=add(from,i),b=tasks.filter(x=>x.id!==t.id&&x.date===day&&x.start&&x.end&&x.status!=='notdone').map(x=>[mn(x.start),mn(x.end)+15]);
+  for(let s=lo;s+d<=1260;s+=30)if(!b.some(([a,e])=>s<e&&s+d+15>a)){out.push({date:day,start:hm(s),end:hm(s+d)});break}}return out}
+function move(id,s,reason){const t=tasks.find(x=>x.id==id);t.hist.push({type:'postponed',at:Date.now(),from:[t.date,t.start],to:[s.date,s.start],reason});Object.assign(t,{date:s.date,start:s.start,end:s.end,status:'todo'});save()}
+function missForm(id){const t=tasks.find(x=>x.id==id);miss={id,s:slots(t,add(TODAY(),1),false)};
+ sheet(`<h2 style="margin-top:0">Didn’t finish “${esc(t.title)}”?</h2><label for="f-r">What got in the way?</label><textarea id="f-r" rows="2" placeholder="Optional reason"></textarea><label>Move it to a free slot</label><div>${miss.s.map((s,i)=>`<button class="btn ghost" style="margin:4px 6px 4px 0" data-act="pick" data-i="${i}">${dl(s.date,{weekday:'short',month:'short',day:'numeric'})}, ${t12(s.start)}</button>`).join('')||'<small>No free slot in the next two weeks.</small>'}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="notdone">Mark not completed</button><button class="btn ghost" data-act="close">Cancel</button></div>`)}
+function ptime(l){const m=l.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/)||l.match(/\b(\d{1,2}):(\d{2})\b/);if(!m)return'';let h=+m[1];if(m[3]==='pm'&&h<12)h+=12;if(m[3]==='am'&&h===12)h=0;return pad(h)+':'+(m[2]||'00')}
+function ask(q){chat.push({t:q});const l=q.toLowerCase(),r=t=>chat.push({ai:1,t,...(r.x||{})});
+ if(/unfinished|pending|overdue|not done/.test(l)){const u=tasks.filter(t=>t.status!=='done'&&t.date<=TODAY());r(u.length?u.map(t=>`• ${t.title} (${dl(t.date,{month:'short',day:'numeric'})}, ${ST[t.status]})`).join('\n'):'Nothing unfinished. Nice work.')}
+ else if(/^(add|create|new|remind me to)\b/.test(l)){const tm=ptime(l),date=/tomorrow/.test(l)?add(TODAY(),1):TODAY();let ti=q.replace(/^(add|create|new|remind me to)\s+(a\s+)?(new\s+)?(task\s+)?(to\s+)?/i,'').replace(/\b(today|tomorrow)\b/ig,'').replace(/\bat\s+\d{1,2}(:\d{2})?\s*(am|pm)?/i,'').replace(/\s+/g,' ').trim();
+  if(!ti)return r('What should the task be called?'),render();ti=ti[0].toUpperCase()+ti.slice(1);tasks.push({id:Math.random(),title:ti,date,start:tm,end:tm?hm(Math.min(mn(tm)+60,1439)):'',pri:'Medium',status:'todo',hist:[]});save();
+  r(`Added “${ti}” for ${dl(date,{weekday:'long'})}${tm?' at '+t12(tm):''}.`)}
+ else if(/move|reschedule|postpone|push/.test(l)){const open=tasks.filter(t=>t.status!=='done'),t=open.find(x=>x.title.toLowerCase().split(/\W+/).some(w=>w.length>3&&l.includes(w)))||open.find(x=>x.date===TODAY());
+  if(!t)r('I couldn’t find a task to move.');else{const s=slots(t,add(TODAY(),1),/evening|night/.test(l));r.x={slots:s,tid:t.id};r(s.length?`I can move “${t.title}” to one of these free slots. Nothing changes until you pick one.`:'No free slot found in the next two weeks. Tell me a different day to try.')}}
+ else r('I can add tasks, list unfinished ones, or move a task to a free slot. Try “Add gym tomorrow at 6pm”.');render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,t=tasks.find(x=>x.id==id);
+ if(a==='tab'){tab=b.dataset.t}else if(a==='open'){sessionStorage.setItem('dp',1);$('#welcome').hidden=true}
+ else if(a==='cycle'){t.status={todo:'progress',progress:'done',done:'todo',notdone:'todo'}[t.status];save()}
+ else if(a==='edit')return taskForm(id);else if(a==='add')return taskForm();else if(a==='miss')return missForm(id);
+ else if(a==='close'){$('#sheet').hidden=true;return}
+ else if(a==='day')sel=b.dataset.d;else if(a==='shift')sel=add(sel,+b.dataset.n);else if(a==='flt')flt=b.dataset.f;
+ else if(a==='save'){const title=$('#f-t').value.trim();if(!title)return $('#f-t').focus();let s=$('#f-s').value,en=$('#f-e').value;if(s&&(!en||en<=s))en=hm(Math.min(mn(s)+60,1439));
+  const o={title,date:$('#f-d').value||TODAY(),pri:$('#f-p').value,start:s,end:s?en:''};
+  if(t){if(o.date>t.date)t.hist.push({type:'postponed',at:Date.now(),from:[t.date,t.start],to:[o.date,o.start]});Object.assign(t,o)}else tasks.push({id:Math.random(),status:'todo',hist:[],...o});save();$('#sheet').hidden=true}
+ else if(a==='plan'){if(!tasks.some(t=>t.plan)){tasks.push(...plan());save()}}
+ else if(a==='unplan')return sheet('<h2 style="margin-top:0">Remove plan tasks?</h2><small>This deletes every placement plan task, including your ticks.</small><div class="row" style="margin-top:12px"><button class="btn" data-act="unplan2">Remove</button><button class="btn ghost" data-act="close">Cancel</button></div>');
+ else if(a==='unplan2'){tasks=tasks.filter(t=>!t.plan);save();$('#sheet').hidden=true}
+ else if(a==='del'){tasks=tasks.filter(x=>x.id!=id);save();$('#sheet').hidden=true}
+ else if(a==='pick'){move(miss.id,miss.s[+b.dataset.i],$('#f-r').value.trim());$('#sheet').hidden=true}
+ else if(a==='notdone'){const x=tasks.find(y=>y.id==miss.id);x.hist.push({type:'notdone',at:Date.now(),reason:$('#f-r').value.trim()});x.status='notdone';save();$('#sheet').hidden=true}
+ else if(a==='cslot'){const m=chat[+b.dataset.m],s=m.slots[+b.dataset.i];move(m.tid,s,'Moved via assistant');m.slots=null;chat.push({ai:1,t:`Done. Moved to ${dl(s.date,{weekday:'long',month:'short',day:'numeric'})}, ${t12(s.start)} to ${t12(s.end)}. Only DayPilot was updated; Google Calendar isn’t connected yet.`})}
+ render()});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value.trim();if(v)ask(v)});
+addEventListener('online',render);addEventListener('offline',render);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+welcome();render();
+</script></body></html>
